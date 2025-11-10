@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing-service
+  namespace: hms
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: billing-service
+  template:
+    metadata:
+      labels:
+        app: billing-service
+    spec:
+      containers:
+      - name: billing-service
+        image: billing-service:1.0
+        ports:
+        - containerPort: 5075
+        env:
+          - name: ASPNETCORE_URLS
+            value: "http://0.0.0.0:5075"
+          - name: ConnectionStrings__Default
+            value: "Server=sql-server.hms.svc.cluster.local,1433;Database=BillingDb;User=sa;Password=Yaswanth@sql123;TrustServerCertificate=true;"
+
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: billing-service
+  namespace: hms
+spec:
+  type: NodePort
+  ports:
+  - port: 5075
+    nodePort: 30075
+    targetPort: 5075
+  selector:
+    app: billing-service

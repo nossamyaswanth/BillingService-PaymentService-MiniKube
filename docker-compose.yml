@@ -1,0 +1,50 @@
+version: "3.9"
+
+services:
+  billing-db:
+    image: mcr.microsoft.com/azure-sql-edge
+    container_name: billing-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "YourPassword@123"
+    ports:
+      - "1434:1433"
+    volumes:
+      - billing_data:/var/opt/mssql
+
+  payment-db:
+    image: mcr.microsoft.com/azure-sql-edge
+    container_name: payment-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "YourPassword@123"
+    ports:
+      - "1435:1433"
+    volumes:
+      - payment_data:/var/opt/mssql
+
+  billing-service:
+    build: ./BillingService
+    container_name: billing-service
+    depends_on:
+      - billing-db
+    environment:
+      ConnectionStrings__Default: "Server=billing-db,1433;Database=billing_db;User Id=sa;Password=YourPassword@123;TrustServerCertificate=True"
+    ports:
+      - "5075:5075"
+
+  payment-service:
+    build: ./PaymentService
+    container_name: payment-service
+    depends_on:
+      - payment-db
+      - billing-service
+    environment:
+      ConnectionStrings__Default: "Server=payment-db,1433;Database=payment_db;User Id=sa;Password=YourPassword@123;TrustServerCertificate=True"
+      Services__BillingBaseUrl: "http://billing-service:5075"
+    ports:
+      - "5258:5258"
+
+volumes:
+  billing_data:
+  payment_data:
