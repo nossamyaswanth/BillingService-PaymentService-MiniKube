@@ -15,9 +15,9 @@ spec:
     spec:
       containers:
         - name: payment-service
-          image: payment-service:1.0
+          image: 7337432133/payment-service:1.0
           ports:
-          - containerPort: 5258
+            - containerPort: 5258
           env:
           - name: ASPNETCORE_URLS
             value: "http://0.0.0.0:5258"

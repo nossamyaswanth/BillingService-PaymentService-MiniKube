@@ -15,9 +15,9 @@ spec:
     spec:
       containers:
       - name: billing-service
-        image: billing-service:1.0
+        image: 7337432133/billing-service:1.0
         ports:
-        - containerPort: 5075
+          - containerPort: 5075
         env:
           - name: ASPNETCORE_URLS
             value: "http://0.0.0.0:5075"
